@@ -1607,6 +1607,7 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     workStatusTooltip: "Available for Work",
     creditDev: "Developer: amax",
     creditDesigner: "Designer: amax",
+    discordCopied: "Copied!",
   },
   th: {
     // Navigation
@@ -1654,6 +1655,7 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     workStatusTooltip: "พร้อมรับงาน",
     creditDev: "ผู้พัฒนา: amax",
     creditDesigner: "ผู้ออกแบบ: amax",
+    discordCopied: "คัดลอกแล้ว!",
   },
   jp: {
     // Navigation
@@ -1701,6 +1703,7 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     workStatusTooltip: "お仕事募集中",
     creditDev: "開発者: amax",
     creditDesigner: "デザイナー: amax",
+    discordCopied: "コピーしました!",
   },
   cn: {
     // Navigation
@@ -1748,6 +1751,7 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     workStatusTooltip: "开放承接中",
     creditDev: "开发者: amax",
     creditDesigner: "设计者: amax",
+    discordCopied: "已复制!",
   },
 };
 
@@ -1866,6 +1870,16 @@ function applyLanguage(lang) {
   const contactBtnText = document.getElementById("contactBtnText");
   if (contactBtnText) contactBtnText.textContent = t.contactBtnText;
 
+
+  // Update Discord copy tooltips
+  const homeDiscordTooltip = document.getElementById("homeDiscordTooltip");
+  if (homeDiscordTooltip && t.discordCopied) {
+    homeDiscordTooltip.textContent = t.discordCopied;
+  }
+  const discordTooltip = document.getElementById("discordTooltip");
+  if (discordTooltip && t.discordCopied) {
+    discordTooltip.textContent = t.discordCopied;
+  }
 
   // Update Work Status widget
   const workStatusLabel = document.getElementById("workStatusLabel");
