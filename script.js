@@ -1605,7 +1605,6 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     // Work Status
     workStatusLabel: "COMMISSION",
     workStatusTooltip: "Available for Work",
-    creditDev: "Developer: amax",
     creditDesigner: "Designer: amax",
     discordCopied: "Copied!",
   },
@@ -1653,7 +1652,6 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     // Work Status
     workStatusLabel: "คอมมิชชั่น",
     workStatusTooltip: "พร้อมรับงาน",
-    creditDev: "ผู้พัฒนา: amax",
     creditDesigner: "ผู้ออกแบบ: amax",
     discordCopied: "คัดลอกแล้ว!",
   },
@@ -1701,7 +1699,6 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     // Work Status
     workStatusLabel: "コミッション",
     workStatusTooltip: "お仕事募集中",
-    creditDev: "開発者: amax",
     creditDesigner: "デザイナー: amax",
     discordCopied: "コピーしました!",
   },
@@ -1749,7 +1746,6 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     // Work Status
     workStatusLabel: "约稿委托",
     workStatusTooltip: "开放承接中",
-    creditDev: "开发者: amax",
     creditDesigner: "设计者: amax",
     discordCopied: "已复制!",
   },
@@ -1778,8 +1774,6 @@ function applyLanguage(lang) {
   if (navContact) navContact.textContent = t.navContact;
 
   // Update Home Bottom Credits
-  const creditDev = document.getElementById("creditDev");
-  if (creditDev) creditDev.textContent = t.creditDev;
   const creditDesigner = document.getElementById("creditDesigner");
   if (creditDesigner) creditDesigner.textContent = t.creditDesigner;
 
