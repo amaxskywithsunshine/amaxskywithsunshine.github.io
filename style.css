@@ -1818,7 +1818,7 @@ body::-webkit-scrollbar { display: none; }
 }
 
 .status-widget {
-  display: inline-flex;
+  display: none;
   align-items: center;
   padding: 8px 16px;
   border: 1px solid rgba(255, 255, 255, 0.171);
@@ -1916,7 +1916,7 @@ body::-webkit-scrollbar { display: none; }
   .intro-text {
     left: 20px;
     right: 20px;
-    bottom: 86px;
+    bottom: 56px;
   }
   .intro-tag {
     font-size: 9.5px;
