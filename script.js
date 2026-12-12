@@ -35,8 +35,8 @@ function updateNavbar() {
 
   navbar.classList.remove("nav-hidden");
 
-  // On About page: keep navbar transparent like the home page, never hidden
-  if (typeof currentPage !== "undefined" && currentPage === "about") {
+  // On About page (desktop): keep navbar transparent like the home page, never hidden
+  if (typeof currentPage !== "undefined" && currentPage === "about" && window.innerWidth > 768) {
     navbar.classList.remove("scrolled");
     return;
   }
@@ -57,189 +57,13 @@ window.addEventListener("resize", updateNavbar);
 updateNavbar();
 
 /* ════════════════════════════════════════════
-   CANVAS — Background image or video
-   ─────────────────────────────────────────
-   Set BG_SOURCE to:
-     'video/1.mp4'  → use the video file
-     'img/1.jpg'    → use an image file
-     ''             → use the gradient fallback
-════════════════════════════════════════════ */
-// Intro background image
-const introBg = document.getElementById("introBg");
-
-const canvas = document.getElementById("lightCanvas");
-const ctx = canvas.getContext("2d");
-let W, H;
-
-function resizeCanvas() {
-  W = canvas.width = canvas.offsetWidth;
-  H = canvas.height = canvas.offsetHeight;
-}
-resizeCanvas();
-window.addEventListener("resize", resizeCanvas);
-
-// Alpha: 0=invisible → 1=full
-let lightAlpha = 0;
-let lightTarget = 0;
-let scrollFade = 0;
-
-// Time for animated overlays
-let t = 0;
-
-// Cloud wisps
-const CLOUD_COUNT = 7;
-const clouds = Array.from({ length: CLOUD_COUNT }, (_, i) => ({
-  x: 0.1 + (i / CLOUD_COUNT) * 0.85,
-  y: 0.72 + Math.random() * 0.12,
-  rx: 0.06 + Math.random() * 0.1,
-  ry: 0.018 + Math.random() * 0.012,
-  o: 0.08 + Math.random() * 0.12,
-  vx: (Math.random() - 0.5) * 0.00005,
-}));
-
-// No local bg media to load — YouTube iframe handles background.
-
-// (background is the YouTube iframe — canvas only renders overlays)
-
-function drawFrame() {
-  t += 0.008;
-  ctx.clearRect(0, 0, W, H);
-
-  const alpha = lightAlpha * (1 - scrollFade);
-  if (alpha <= 0) {
-    requestAnimationFrame(drawFrame);
-    return;
-  }
-
-  // ── 1. Background — YouTube iframe is behind the canvas ──────
-  // (nothing to draw here; iframe renders beneath)
-
-  // ── 2. Radial vignette — dark edges keep focus central ────
-  const vig = ctx.createRadialGradient(
-    W * 0.5,
-    H * 0.45,
-    H * 0.05,
-    W * 0.5,
-    H * 0.45,
-    W * 0.75,
-  );
-  vig.addColorStop(0, "rgba(0,0,0,0)");
-  vig.addColorStop(0.7, "rgba(0,0,0,0)");
-  vig.addColorStop(1, `rgba(0,0,0,${0.55 * alpha})`);
-  ctx.fillStyle = vig;
-  ctx.fillRect(0, 0, W, H);
-
-  // ── 3. Bright halo behind character head ─────────────────
-  const halo = ctx.createRadialGradient(
-    W * 0.5,
-    H * 0.52,
-    0,
-    W * 0.5,
-    H * 0.52,
-    W * 0.22,
-  );
-  halo.addColorStop(0, `rgba(180, 200, 255, ${0.35 * alpha})`);
-  halo.addColorStop(0.4, `rgba(100, 130, 255, ${0.12 * alpha})`);
-  halo.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = halo;
-  ctx.fillRect(0, 0, W, H);
-
-  // ── 4. Ground mist / cloud wisps ─────────────────────────
-  clouds.forEach((c) => {
-    c.x += c.vx;
-    if (c.x > 1.1) c.x = -0.1;
-    if (c.x < -0.1) c.x = 1.1;
-    const wispAlpha = c.o * alpha;
-    const grad = ctx.createRadialGradient(
-      c.x * W,
-      c.y * H,
-      0,
-      c.x * W,
-      c.y * H,
-      c.rx * W,
-    );
-    grad.addColorStop(0, `rgba(140,160,255,${wispAlpha})`);
-    grad.addColorStop(0.5, `rgba(100,120,255,${wispAlpha * 0.4})`);
-    grad.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.save();
-    ctx.scale(1, c.ry / c.rx);
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(c.x * W, (c.y * H) / (c.ry / c.rx), c.rx * W, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  });
-
-  // ── 6. Bottom dark fade so character stands on darkness ──
-  const base = ctx.createLinearGradient(0, H * 0.78, 0, H);
-  base.addColorStop(0, "rgba(0,0,0,0)");
-  base.addColorStop(1, `rgba(2,2,8,${alpha})`);
-  ctx.fillStyle = base;
-  ctx.fillRect(0, H * 0.78, W, H * 0.22);
-
-  requestAnimationFrame(drawFrame);
-}
-drawFrame();
-
-// Smooth lerp
-(function tickLight() {
-  lightAlpha += (lightTarget - lightAlpha) * 0.025;
-  requestAnimationFrame(tickLight);
-})();
-
-/* ════════════════════════════════════════════
-   INTRO ANIMATION SEQUENCE
-════════════════════════════════════════════ */
-const introText = document.getElementById("introText");
-const barcode = document.getElementById("introBarcode");
-const tagsRow = document.getElementById("introTagsRow");
-const scrollHint = document.getElementById("scrollHint");
-
-function startIntroSequence() {
-  if (introBg) introBg.classList.add("visible");
-
-  // Step 1 — light fades in after 200ms
-  setTimeout(() => {
-    lightTarget = 1;
-  }, 200);
-
-  // Step 2 — text + barcode
-  setTimeout(() => {
-    if (introText) introText.classList.add("visible");
-    if (barcode) barcode.classList.add("visible");
-    if (tagsRow) tagsRow.classList.add("visible");
-  }, 600);
-
-  // Step 3 — scroll hint
-  setTimeout(() => {
-    if (scrollHint) scrollHint.classList.add("visible");
-  }, 1400);
-}
-
-// Start intro immediately without preloader
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", startIntroSequence);
-} else {
-  startIntroSequence();
-}
-
-/* ════════════════════════════════════════════
-   SCROLL → INTRO FADE (light dims to black)
+   HOME SCROLL — keep bottom widgets clear of bottom bar
 ════════════════════════════════════════════ */
 const introSection = document.getElementById("intro");
-const introOverlay = document.getElementById("introOverlay");
 
 function handleIntroScroll() {
   if (currentPage !== "home") return;
-  if (!introSection || !introOverlay) return;
-  const introH = introSection.offsetHeight || window.innerHeight;
-  const progress = Math.min(1, Math.max(0, window.scrollY / (introH * 0.75)));
-
-  // Fade out the light (dark overlay)
-  introOverlay.style.opacity = progress.toFixed(3);
-
-  // Also dim canvas light via scrollFade
-  scrollFade = progress;
+  if (!introSection) return;
 
   // Move bottom-widgets up when scrolling down on home so it stays cleanly above home-bottom-bar
   const bottomWidgets = document.getElementById("bottomWidgets");
@@ -248,12 +72,6 @@ function handleIntroScroll() {
     const barH = homeBottomBar ? homeBottomBar.offsetHeight + 18 : 72;
     const shift = Math.min(barH, window.scrollY);
     bottomWidgets.style.transform = `translateY(-${shift}px)`;
-  }
-
-  // Hide scroll hint once scrolled
-  if (scrollHint) {
-    if (progress > 0.05) scrollHint.classList.remove("visible");
-    else scrollHint.classList.add("visible");
   }
 }
 
@@ -856,18 +674,18 @@ setTimeout(() => {
 /* ════════════════════════════════════════════
    DISCORD CLICK TO COPY
 ════════════════════════════════════════════ */
-const discordBtn = document.getElementById("linkDiscord");
-const discordTooltip = document.getElementById("discordTooltip");
-if (discordBtn) {
-  discordBtn.addEventListener("click", (e) => {
+function bindDiscordCopy(btn, tooltip) {
+  if (!btn) return;
+  let hideTimer = null;
+  btn.addEventListener("click", (e) => {
     e.preventDefault();
-    const username = discordBtn.getAttribute("data-discord");
-    if (!username) return;
+    const username = btn.getAttribute("data-discord") || "amax.the_skywithsunshine.";
 
     function showTooltip() {
-      if (!discordTooltip) return;
-      discordTooltip.classList.add("visible");
-      setTimeout(() => discordTooltip.classList.remove("visible"), 2000);
+      if (!tooltip) return;
+      if (hideTimer) clearTimeout(hideTimer);
+      tooltip.classList.add("visible");
+      hideTimer = setTimeout(() => tooltip.classList.remove("visible"), 2000);
     }
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -880,6 +698,11 @@ if (discordBtn) {
     }
   });
 }
+
+bindDiscordCopy(
+  document.getElementById("linkDiscord"),
+  document.getElementById("discordTooltip"),
+);
 
 function fallbackCopy(text, callback) {
   const ta = document.createElement("textarea");
@@ -898,7 +721,6 @@ function fallbackCopy(text, callback) {
 /* ════════════════════════════════════════════
    CONTACT EMAIL SENDER
    Sends work inquiries to:
-   - aongsakrb@gmail.com
    - amaxforworks@gmail.com
    Fields:
    1. Name
@@ -999,7 +821,6 @@ if (contactForm) {
         _replyto: emailVal,
         inquiry: inquiryVal,
         message: inquiryVal,
-        _cc: "amaxforworks@gmail.com",
         _subject: `Work Inquiry from ${nameVal} [amax portfolio]`,
         _template: "table",
         _captcha: "false",
@@ -1018,7 +839,7 @@ if (contactForm) {
       }).catch(() => {});
 
       const response = await fetch(
-        "https://formsubmit.co/ajax/aongsakrb@gmail.com",
+        "https://formsubmit.co/ajax/amaxforworks@gmail.com",
         {
           method: "POST",
           headers: {
@@ -1051,11 +872,11 @@ if (contactForm) {
       const mailtoBody = encodeURIComponent(
         `Name: ${nameVal}\nEmail: ${emailVal}\n\nWork Inquiries:\n${inquiryVal}`,
       );
-      const mailtoUrl = `mailto:aongsakrb@gmail.com,amaxforworks@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
+      const mailtoUrl = `mailto:amaxforworks@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
 
       showContactStatus(
         "error",
-        `Could not deliver automatically via network. <a href="${mailtoUrl}" target="_blank" rel="noopener">Click here to send directly via your email client</a> to aongsakrb@gmail.com &amp; amaxforworks@gmail.com.`,
+        `Could not deliver automatically via network. <a href="${mailtoUrl}" target="_blank" rel="noopener">Click here to send directly via your email client</a> to amaxforworks@gmail.com.`,
       );
     } finally {
       setButtonLoading(false);
@@ -1591,8 +1412,6 @@ function closeClientShowcase() {
     .forEach((b) => b.classList.remove("active"));
   const wrapper = document.getElementById("clientShowcaseWrapper");
   if (wrapper) wrapper.classList.remove("is-open");
-  const hint = document.getElementById("clientSelectHint");
-  if (hint) hint.classList.remove("hidden");
 }
 
 function openClientShowcase(clientKey) {
@@ -1604,9 +1423,6 @@ function openClientShowcase(clientKey) {
   document.querySelectorAll(".client-box").forEach((b) => {
     b.classList.toggle("active", b.getAttribute("data-client") === clientKey);
   });
-
-  const hint = document.getElementById("clientSelectHint");
-  if (hint) hint.classList.add("hidden");
 
   renderClientShowcase(clientKey);
 
@@ -1751,17 +1567,13 @@ const I18N_DATA = {
     navContact: "CONTACT",
     scrollHint: "SCROLL",
     // Works section
-    worksTopTag: "MOTION WORKS & CLIENT COLLECTIONS",
+    worksTopTag: "MOTION WORKS & CLIENTS",
     worksTitle: "WORKS",
-    worksMetaMotion: "MOTION & GRAPHIC DESIGN",
-    worksMetaWorks: "PERSONAL & CLIENT WORKS",
-    worksSelectLabel: "SELECT A COLLECTION OR CLIENT :",
+    worksSelectLabel: "SELECT WORKS",
     worksTagOriginal: "ORIGINAL",
     worksTagClient: "CLIENT",
     worksPersonalTitle: "Personal Project",
     worksCountSuffix: "WORKS",
-    worksPlaceholderText: "MORE SOON",
-    worksHintText: "SELECT A COLLECTION ABOVE TO VIEW WORKS",
     worksCloseBtn: "✕ CLOSE",
     worksPlayVideo: "PLAY VIDEO ▶",
     worksViewArtwork: "VIEW ARTWORK",
@@ -1795,9 +1607,9 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
       "Tell me about your project, timeline, deliverables, or questions...",
     contactBtnText: "SEND",
     // Work Status
-    workStatusLabel: "WORK STATUS",
+    workStatusLabel: "COMMISSION",
     workStatusTooltip: "Available for Work",
-    creditDev: "Developer: amax / Antigravity",
+    creditDev: "Developer: amax",
     creditDesigner: "Designer: amax",
   },
   th: {
@@ -1810,15 +1622,11 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     // Works section
     worksTopTag: "รวมผลงานโมชันและลูกค้า",
     worksTitle: "ผลงาน",
-    worksMetaMotion: "โมชัน & กราฟิกดีไซน์",
-    worksMetaWorks: "โปรเจกต์ส่วนตัว & ลูกค้า",
-    worksSelectLabel: "เลือกผลงานหรือลูกค้า :",
+    worksSelectLabel: "เลือกผลงาน",
     worksTagOriginal: "ออริจินัล",
     worksTagClient: "ลูกค้า",
     worksPersonalTitle: "โปรเจกต์ส่วนตัว",
     worksCountSuffix: "ผลงาน",
-    worksPlaceholderText: "เร็วๆ นี้",
-    worksHintText: "เลือกผลงานด้านบนเพื่อดูวิดีโอ",
     worksCloseBtn: "✕ ปิด",
     worksPlayVideo: "เล่นวิดีโอ ▶",
     worksViewArtwork: "ดูภาพผลงาน",
@@ -1846,9 +1654,9 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
       "บอกเล่าเกี่ยวกับโปรเจกต์ ระยะเวลา สิ่งที่ต้องการ หรือคำถามของคุณ...",
     contactBtnText: "ส่งข้อความ",
     // Work Status
-    workStatusLabel: "สถานะงาน",
+    workStatusLabel: "คอมมิชชั่น",
     workStatusTooltip: "พร้อมรับงาน",
-    creditDev: "ผู้พัฒนา: amax / Antigravity",
+    creditDev: "ผู้พัฒนา: amax",
     creditDesigner: "ผู้ออกแบบ: amax",
   },
   jp: {
@@ -1861,15 +1669,11 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     // Works section
     worksTopTag: "モーション作品＆クライアント制作",
     worksTitle: "作品",
-    worksMetaMotion: "モーション＆グラフィックデザイン",
-    worksMetaWorks: "自主制作＆クライアントワーク",
-    worksSelectLabel: "コレクションまたはクライアントを選択 :",
+    worksSelectLabel: "作品を選択",
     worksTagOriginal: "オリジナル",
     worksTagClient: "クライアント",
     worksPersonalTitle: "自主制作プロジェクト",
     worksCountSuffix: "作品",
-    worksPlaceholderText: "近日公開",
-    worksHintText: "上記のコレクションを選択して作品を見る",
     worksCloseBtn: "✕ 閉じる",
     worksPlayVideo: "動画を再生 ▶",
     worksViewArtwork: "作品を見る",
@@ -1897,9 +1701,9 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
       "プロジェクトの概要、スケジュール、ご予算、ご質問などをお書きください...",
     contactBtnText: "送信する",
     // Work Status
-    workStatusLabel: "稼働ステータス",
+    workStatusLabel: "コミッション",
     workStatusTooltip: "お仕事募集中",
-    creditDev: "開発者: amax / Antigravity",
+    creditDev: "開発者: amax",
     creditDesigner: "デザイナー: amax",
   },
   cn: {
@@ -1912,15 +1716,11 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     // Works section
     worksTopTag: "动态设计作品与商业委托",
     worksTitle: "作品",
-    worksMetaMotion: "动态与平面视觉设计",
-    worksMetaWorks: "个人创作与商业委托",
-    worksSelectLabel: "选择作品集或客户 :",
+    worksSelectLabel: "选择作品",
     worksTagOriginal: "原创作品",
     worksTagClient: "商业客户",
     worksPersonalTitle: "个人原创项目",
     worksCountSuffix: "部作品",
-    worksPlaceholderText: "敬请期待",
-    worksHintText: "点击上方选择作品集以查看内容",
     worksCloseBtn: "✕ 关闭",
     worksPlayVideo: "播放视频 ▶",
     worksViewArtwork: "查看作品",
@@ -1948,9 +1748,9 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
       "请简述您的项目需求、时间周期、交付内容或任何疑问...",
     contactBtnText: "发送信息",
     // Work Status
-    workStatusLabel: "工作状态",
+    workStatusLabel: "约稿委托",
     workStatusTooltip: "开放承接中",
-    creditDev: "开发者: amax / Antigravity",
+    creditDev: "开发者: amax",
     creditDesigner: "设计者: amax",
   },
 };
@@ -1992,10 +1792,6 @@ function applyLanguage(lang) {
   if (worksTopTag) worksTopTag.textContent = t.worksTopTag;
   const worksTitle = document.getElementById("worksTitle");
   if (worksTitle) worksTitle.textContent = t.worksTitle;
-  const worksMetaMotion = document.getElementById("worksMetaMotion");
-  if (worksMetaMotion) worksMetaMotion.textContent = t.worksMetaMotion;
-  const worksMetaWorks = document.getElementById("worksMetaWorks");
-  if (worksMetaWorks) worksMetaWorks.textContent = t.worksMetaWorks;
   const worksSelectLabel = document.getElementById("worksSelectLabel");
   if (worksSelectLabel) worksSelectLabel.textContent = t.worksSelectLabel;
 
@@ -2020,13 +1816,6 @@ function applyLanguage(lang) {
 
   const hiroWorksCount = document.getElementById("hiroWorksCount");
   if (hiroWorksCount) hiroWorksCount.textContent = `2 ${t.worksCountSuffix}`;
-
-  const worksPlaceholderText = document.getElementById("worksPlaceholderText");
-  if (worksPlaceholderText)
-    worksPlaceholderText.textContent = t.worksPlaceholderText;
-
-  const worksHintText = document.getElementById("worksHintText");
-  if (worksHintText) worksHintText.textContent = t.worksHintText;
 
   const clientCloseBtn = document.getElementById("clientCloseBtn");
   if (clientCloseBtn) clientCloseBtn.textContent = t.worksCloseBtn;
@@ -2080,6 +1869,7 @@ function applyLanguage(lang) {
 
   const contactBtnText = document.getElementById("contactBtnText");
   if (contactBtnText) contactBtnText.textContent = t.contactBtnText;
+
 
   // Update Work Status widget
   const workStatusLabel = document.getElementById("workStatusLabel");
@@ -2182,21 +1972,12 @@ function navigateTo(pageKey, updateHistory = true) {
   }
 
   if (targetKey === "home") {
-    lightTarget = 1;
-    lightAlpha = 1;
-    scrollFade = 0;
-    if (introOverlay) introOverlay.style.opacity = "0";
-    if (introBg) introBg.classList.add("visible");
-    if (introText) introText.classList.add("visible");
-    if (barcode) barcode.classList.add("visible");
-    if (tagsRow) tagsRow.classList.add("visible");
     if (bottomWidgets) bottomWidgets.style.transform = "none";
-    if (typeof startIntroSequence === "function") startIntroSequence();
   }
   // 8. Navbar behavior per page
   if (navbar) {
     navbar.classList.remove("nav-hidden");
-    if (targetKey === "about") {
+    if (targetKey === "about" && window.innerWidth > 768) {
       navbar.classList.remove("scrolled");
     } else {
       navbar.classList.toggle("scrolled", window.scrollY > 60);
@@ -2284,22 +2065,10 @@ const initialRoute = resolveInitialRoute();
 navigateTo(initialRoute, false);
 
 // Home Bottom Bar: Discord copy listener
-const homeLinkDiscord = document.getElementById("homeLinkDiscord");
-const homeDiscordTooltip = document.getElementById("homeDiscordTooltip");
-if (homeLinkDiscord && homeDiscordTooltip) {
-  homeLinkDiscord.addEventListener("click", () => {
-    const handle =
-      homeLinkDiscord.getAttribute("data-discord") ||
-      "amax.the_skywithsunshine.";
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(handle).catch(() => {});
-    }
-    homeDiscordTooltip.classList.add("show");
-    setTimeout(() => {
-      homeDiscordTooltip.classList.remove("show");
-    }, 2000);
-  });
-}
+bindDiscordCopy(
+  document.getElementById("homeLinkDiscord"),
+  document.getElementById("homeDiscordTooltip"),
+);
 
 /* ════════════════════════════════════════════
    IMAGE DOWNLOAD & DRAG PROTECTION
