@@ -1565,7 +1565,6 @@ const I18N_DATA = {
     // Works section
     worksTopTag: "MOTION WORKS & CLIENTS",
     worksTitle: "WORKS",
-    worksSelectLabel: "SELECT WORKS",
     worksTagOriginal: "ORIGINAL",
     worksTagClient: "CLIENT",
     worksPersonalTitle: "Personal Project",
@@ -1618,7 +1617,6 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     // Works section
     worksTopTag: "รวมผลงานโมชันและลูกค้า",
     worksTitle: "ผลงาน",
-    worksSelectLabel: "เลือกผลงาน",
     worksTagOriginal: "ออริจินัล",
     worksTagClient: "ลูกค้า",
     worksPersonalTitle: "โปรเจกต์ส่วนตัว",
@@ -1665,7 +1663,6 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     // Works section
     worksTopTag: "モーション作品＆クライアント制作",
     worksTitle: "作品",
-    worksSelectLabel: "作品を選択",
     worksTagOriginal: "オリジナル",
     worksTagClient: "クライアント",
     worksPersonalTitle: "自主制作プロジェクト",
@@ -1712,7 +1709,6 @@ Amax cares about good quality and staying healthy. He does not rush his work. De
     // Works section
     worksTopTag: "动态设计作品与商业委托",
     worksTitle: "作品",
-    worksSelectLabel: "选择作品",
     worksTagOriginal: "原创作品",
     worksTagClient: "商业客户",
     worksPersonalTitle: "个人原创项目",
@@ -1786,8 +1782,6 @@ function applyLanguage(lang) {
   if (worksTopTag) worksTopTag.textContent = t.worksTopTag;
   const worksTitle = document.getElementById("worksTitle");
   if (worksTitle) worksTitle.textContent = t.worksTitle;
-  const worksSelectLabel = document.getElementById("worksSelectLabel");
-  if (worksSelectLabel) worksSelectLabel.textContent = t.worksSelectLabel;
 
   const tagPersonal = document.getElementById("tagPersonal");
   if (tagPersonal) tagPersonal.textContent = t.worksTagOriginal;
