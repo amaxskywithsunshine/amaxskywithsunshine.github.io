@@ -130,8 +130,8 @@ body::-webkit-scrollbar { display: none; }
 .intro {
   position: relative;
   width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
   background: #000;
   overflow: hidden;
   display: flex;
@@ -140,17 +140,16 @@ body::-webkit-scrollbar { display: none; }
   justify-content: flex-start;
 }
 
-/* Fullscreen hero area fills viewport, bar sits below */
+/* Hero area fills remaining viewport above the home bottom bar */
 .intro-hero-area {
   position: relative;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  flex: 1;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  flex-shrink: 0;
 }
 
 /* Intro background image */
@@ -241,7 +240,7 @@ body::-webkit-scrollbar { display: none; }
 /* Intro text — bottom left */
 .intro-text {
   position: absolute;
-  bottom: 48px; left: 56px;
+  bottom: 24px; left: 56px;
 }
 
 .intro-tag {
@@ -1916,7 +1915,7 @@ body::-webkit-scrollbar { display: none; }
   .intro-text {
     left: 20px;
     right: 20px;
-    bottom: 56px;
+    bottom: 52px;
   }
   .intro-tag {
     font-size: 9.5px;

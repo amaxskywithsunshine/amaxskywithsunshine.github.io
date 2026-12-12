@@ -44,36 +44,32 @@ function updateNavbar() {
   navbar.classList.toggle("scrolled", scrollY > 60);
 }
 
+function positionBottomWidgets() {
+  const bottomWidgets = document.getElementById("bottomWidgets");
+  const homeBottomBar = document.getElementById("homeBottomBar");
+  if (!bottomWidgets) return;
+  bottomWidgets.style.transform = "none";
+  if (currentPage === "home" && homeBottomBar) {
+    const gap = window.innerWidth <= 768 ? 14 : 18;
+    bottomWidgets.style.bottom = `${homeBottomBar.offsetHeight + gap}px`;
+  } else {
+    bottomWidgets.style.bottom = "";
+  }
+}
+
 window.addEventListener(
   "scroll",
   () => {
     updateNavbar();
-    handleIntroScroll();
     checkReveal();
   },
   { passive: true },
 );
-window.addEventListener("resize", updateNavbar);
+window.addEventListener("resize", () => {
+  updateNavbar();
+  positionBottomWidgets();
+});
 updateNavbar();
-
-/* ════════════════════════════════════════════
-   HOME SCROLL — keep bottom widgets clear of bottom bar
-════════════════════════════════════════════ */
-const introSection = document.getElementById("intro");
-
-function handleIntroScroll() {
-  if (currentPage !== "home") return;
-  if (!introSection) return;
-
-  // Move bottom-widgets up when scrolling down on home so it stays cleanly above home-bottom-bar
-  const bottomWidgets = document.getElementById("bottomWidgets");
-  const homeBottomBar = document.getElementById("homeBottomBar");
-  if (bottomWidgets) {
-    const barH = homeBottomBar ? homeBottomBar.offsetHeight + 18 : 72;
-    const shift = Math.min(barH, window.scrollY);
-    bottomWidgets.style.transform = `translateY(-${shift}px)`;
-  }
-}
 
 /* ════════════════════════════════════════════
    SCROLL-REVEAL (Intersection Observer)
@@ -1877,6 +1873,10 @@ function applyLanguage(lang) {
   const workStatusDot = document.getElementById("workStatusDot");
   if (workStatusDot) workStatusDot.setAttribute("title", t.workStatusTooltip);
 
+  if (typeof positionBottomWidgets === "function") {
+    requestAnimationFrame(positionBottomWidgets);
+  }
+
   try {
     localStorage.setItem("amax_site_lang", lang);
   } catch (e) {}
@@ -1965,15 +1965,8 @@ function navigateTo(pageKey, updateHistory = true) {
     if (typeof checkReveal === "function") checkReveal();
   }, 40);
 
-  // 7. If entering home, trigger spotlight light sequence and reset hero overlay
-  const bottomWidgets = document.getElementById("bottomWidgets");
-  if (bottomWidgets && targetKey !== "home") {
-    bottomWidgets.style.transform = "none";
-  }
-
-  if (targetKey === "home") {
-    if (bottomWidgets) bottomWidgets.style.transform = "none";
-  }
+  // 7. Position fixed bottom widgets cleanly on current page
+  requestAnimationFrame(positionBottomWidgets);
   // 8. Navbar behavior per page
   if (navbar) {
     navbar.classList.remove("nav-hidden");
